@@ -19,6 +19,7 @@
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   } catch (e) { lenis = null; }
+  window.__lenis = lenis;
 
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href');
@@ -60,7 +61,7 @@
     const hero = $('.s-hero');
     const subLines = lines('#t-sub');
     const tl = gsap.timeline({ defaults: { ease: EASE }, onStart: done });
-    tl.from('.s-hdr > *', { y: -24, opacity: 0, duration: 1.1, stagger: 0.08 }, 0)
+    tl.from('.s-hdr > *', { y: -24, opacity: 0, duration: 1.1, stagger: 0.08, clearProps: 'transform,opacity' }, 0)
       .from('.i-hero', { scale: 1.18, opacity: 0, duration: 2.2, ease: 'power3.out' }, 0)
       .from('.tex, .hero-grad', { opacity: 0, duration: 1.6 }, 0.2)
       .add(rise('#t-eye', { duration: 1.1 }), 0.45)
@@ -70,13 +71,15 @@
       .from('.btn-w', { y: 30, opacity: 0, duration: 1.1 }, 1.1)
       .from('.scroll', { opacity: 0, scale: 0.8, duration: 1.2 }, 1.3);
 
-    /* ---------- topo fica parado e a foto P&B sobe por cima ---------- */
-    const mom = $('.s-mom');
+    /* ---------- topo fica parado e a vitrine sobe por cima ---------- */
+    const mom = $('.s-car');
     gsap.fromTo(mom, { clipPath: 'inset(9% 7% 0% 7% round 28px)' },
       { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
         scrollTrigger: { trigger: mom, start: 'top bottom', end: 'top 15%', scrub: true } });
-    gsap.fromTo('.i-secao2', { '--s': 1.18 }, { '--s': 1, ease: 'none',
-        scrollTrigger: { trigger: mom, start: 'top bottom', end: 'bottom top', scrub: true } });
+    const vcs = $$('.vc');
+    gsap.set(vcs, { clipPath: 'inset(100% 0% 0% 0%)' });
+    onEnter(mom, () => gsap.to(vcs, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut',
+      stagger: 0.07, clearProps: 'clipPath' }), 'top 70%');
     gsap.to('.hero-dim', { opacity: 0.55, ease: 'none',
         scrollTrigger: { trigger: mom, start: 'top bottom', end: 'top top', scrub: true } });
     gsap.to(hero, { '--hy': '-90px', ease: 'none',
@@ -99,7 +102,7 @@
     });
 
     /* ---------- botões soltos ---------- */
-    [['.btn-m', '.s-agd'], ['.btn-a', '.btn-a']].forEach(([btn, trg]) => {
+    ['.btn-car', '.btn-ent', '.btn-opc', '.btn-gal', '.btn-sob', '.btn-a'].map(b => [b, b]).forEach(([btn, trg]) => {
       gsap.set(btn, { y: 30, opacity: 0 });
       onEnter(trg, () => gsap.to(btn, { y: 0, opacity: 1, duration: 1.1, ease: EASE }), 'top 92%');
     });
@@ -119,8 +122,8 @@
 
     // texto da Priscila acende palavra por palavra conforme a rolagem
     const words = SplitText.create('#t-bio', { type: 'words', wordsClass: 'wd', tag: 'span' }).words;
-    gsap.fromTo(words, { opacity: 0.16 }, { opacity: 1, ease: 'none', stagger: 0.1,
-      scrollTrigger: { trigger: '#t-bio', start: 'top 82%', end: 'bottom 48%', scrub: true } });
+    gsap.fromTo(words, { opacity: 0.22 }, { opacity: 1, ease: 'none', stagger: 0.1,
+      scrollTrigger: { trigger: '#t-bio', start: 'top 88%', end: 'bottom 72%', scrub: true } });
 
     /* ---------- FAQ ---------- */
     const faqs = $$('.s-faq > .fq');
