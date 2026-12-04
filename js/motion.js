@@ -48,7 +48,12 @@
   const onEnter = (trigger, fn, start = 'top 82%') =>
     ScrollTrigger.create({ trigger, start, once: true, onEnter: fn });
 
-  const lines = (el) => SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'ln' }).lines;
+  const mobile = window.matchMedia('(max-width: 1024px)').matches;
+  const lines = (el) => {
+    // no celular as quebras do desktop (<br class="d">) ficam ocultas; tirá-las evita que o SplitText quebre a linha no lugar errado
+    if (mobile) document.querySelectorAll(el + ' br.d').forEach(br => br.replaceWith(' '));
+    return SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'ln' }).lines;
+  };
 
   const unveil = (box, delay = 0) => {           // foto entrando de baixo para cima
     gsap.set(box, { clipPath: 'inset(100% 0% 0% 0%)', '--s': 1.22 });
@@ -78,12 +83,24 @@
         scrollTrigger: { trigger: mom, start: 'top bottom', end: 'top 15%', scrub: true } });
     const vcs = $$('.vc');
     gsap.set(vcs, { clipPath: 'inset(100% 0% 0% 0%)' });
-    onEnter(mom, () => gsap.to(vcs, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut',
-      stagger: 0.07, clearProps: 'clipPath' }), 'top 70%');
-    gsap.to('.hero-dim', { opacity: 0.55, ease: 'none',
-        scrollTrigger: { trigger: mom, start: 'top bottom', end: 'top top', scrub: true } });
-    gsap.to(hero, { '--hy': '-90px', ease: 'none',
-        scrollTrigger: { trigger: mom, start: 'top bottom', end: 'top top', scrub: true } });
+    onEnter(mom, () => gsap.to(vcs, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out',
+      stagger: 0.05, clearProps: 'clipPath' }), 'top bottom');
+    // escurecimento leve da foto e parallax do texto, calculados pela posição real da vitrine
+    // (sem ScrollTrigger: não fica preso escuro se as medidas mudarem depois do carregamento)
+    const dim = $('.hero-dim');
+    let fxTick = false;
+    const heroFx = () => {
+      fxTick = false;
+      const vh = window.innerHeight;
+      const p = Math.min(1, Math.max(0, (vh - mom.getBoundingClientRect().top) / vh));
+      dim.style.opacity = (p * 0.35).toFixed(3);
+      hero.style.setProperty('--hy', (-90 * p).toFixed(1) + 'px');
+    };
+    const queueFx = () => { if (!fxTick) { fxTick = true; requestAnimationFrame(heroFx); } };
+    window.addEventListener('scroll', queueFx, { passive: true });
+    window.addEventListener('resize', queueFx);
+    if (lenis) lenis.on('scroll', queueFx);
+    heroFx();
 
     /* ---------- títulos ---------- */
     const titles = [['#t-uma', '#t-tres'], ['#t-esc', '#t-oela'], ['#t-ja', '#t-aqui'],
