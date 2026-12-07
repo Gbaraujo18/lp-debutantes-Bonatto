@@ -10,6 +10,7 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const EASE = 'expo.out';
+  const MOB = window.matchMedia('(max-width: 1024px)');
 
   /* ---------- scroll suave ---------- */
   let lenis = null;
@@ -88,6 +89,8 @@
     const heroFx = () => {
       fxTick = false;
       const vh = window.innerHeight;
+      // no celular o topo rola normalmente: sem escurecer nem deslocar o texto
+      if (MOB.matches) { dim.style.opacity = 0; hero.style.setProperty('--hy', '0px'); return; }
       const p = Math.min(1, Math.max(0, (vh - mom.getBoundingClientRect().top) / vh));
       dim.style.opacity = (p * 0.22).toFixed(3);
       hero.style.setProperty('--hy', (-40 * p).toFixed(1) + 'px');
