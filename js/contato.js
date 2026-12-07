@@ -8,7 +8,8 @@
     atelie:   'Olá! Vim pelo site e quero conhecer o ateliê para o vestido de debutante.',
     vitrine:  'Olá! Vi a vitrine de vestidos no site e quero conhecer o ateliê.',
     prova:    'Olá! Vim pelo site e quero agendar uma prova de vestido de debutante.',
-    formatos: 'Olá! Vim pelo site e quero agendar uma prova. Quero entender os formatos: criação exclusiva, estreia sob medida ou locação do acervo.',
+    formatos: 'Olá! Vim pelo site e quero agendar uma prova. Quero entender as opções: sob medida, primeira locação ou vestidos do acervo.',
+    valores:  'Olá! Vim pelo site, vi os valores e quero agendar uma visita ao ateliê.',
     visita:   'Olá! Vim pelo site e quero agendar uma visita ao ateliê.'
   };
 
@@ -61,4 +62,23 @@
   window.addEventListener('resize', onScroll);
   document.addEventListener('pb:lightbox', onScroll);
   update();
+})();
+
+/* FAQ em grade: perguntas da mesma linha com a mesma altura (desktop) */
+(() => {
+  const grid = document.querySelector('.faq-grid');
+  if (!grid) return;
+  const sums = [...grid.querySelectorAll('.fq > summary')];
+  const fit = () => {
+    sums.forEach(s => { s.style.minHeight = ''; });
+    if (window.matchMedia('(max-width: 1024px)').matches) return;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 3;
+    for (let i = 0; i < sums.length; i += cols) {
+      const row = sums.slice(i, i + cols);
+      const h = Math.max(...row.map(s => s.getBoundingClientRect().height));
+      row.forEach(s => { s.style.minHeight = h + 'px'; });
+    }
+  };
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 120); });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(fit);
 })();

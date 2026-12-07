@@ -34,7 +34,7 @@
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     mult += (target - mult) * Math.min(1, dt * 3.2);
     if (!drag) {
-      x -= (cardW() / 6.5) * mult * dt + boost * dt;
+      x -= (cardW() / 11) * mult * dt + boost * dt;
       boost *= Math.pow(0.04, dt);
     }
     wrap(); paint();
@@ -88,13 +88,7 @@
     vit.addEventListener('pointercancel', endDrag);
     vit.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } }, true);
 
-    // a rolagem da página empurra a vitrine (efeito casamomo)
-    const hook = () => {
-      const l = window.__lenis;
-      if (l && l.on) l.on('scroll', ev => { boost += Math.min(900, Math.abs(ev.velocity || 0) * 22) * 0.12; });
-      else setTimeout(hook, 400);
-    };
-    hook();
+    // vitrine em ritmo constante: a rolagem da página não acelera mais o carrossel
     run();
   }
 
@@ -164,7 +158,7 @@
     G.killTweensOf([img, bg, ui]);
     G.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' });
     G.fromTo(img, { x: r.left - b.l, y: r.top - b.t, scale: r.width / b.w, borderRadius: 0 },
-      { x: 0, y: 0, scale: 1, duration: 0.85, ease: 'expo.inOut', onComplete: () => { busy = false; } });
+      { x: 0, y: 0, scale: 1, duration: 0.65, ease: 'power3.inOut', onComplete: () => { busy = false; } });
     G.fromTo(ui, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.05, delay: 0.45 });
     lb.querySelector('.lb-x').focus({ preventScroll: true });
   };
@@ -188,7 +182,7 @@
     G.to(bg, { opacity: 0, duration: 0.55, ease: 'power2.inOut', delay: 0.1 });
     if (card) {
       const r = card.getBoundingClientRect();
-      G.to(img, { x: r.left - b.l, y: r.top - b.t, scale: r.width / b.w, duration: 0.7, ease: 'expo.inOut',
+      G.to(img, { x: r.left - b.l, y: r.top - b.t, scale: r.width / b.w, duration: 0.55, ease: 'power3.inOut',
         onComplete: () => { busy = false; finish(); } });
     } else {
       G.to(img, { opacity: 0, scale: 0.92, duration: 0.4, ease: 'power2.in', onComplete: () => { busy = false; finish(); } });
